@@ -249,7 +249,7 @@
               <button type="button" data-lines="5" onclick="setTargetLines(5)" class="line-btn py-2 rounded-xl border-2 border-slate-200 bg-slate-50 font-bold text-slate-600 text-sm">5줄</button>
             </div>
             <p class="text-[11px] text-slate-400 mt-1.5">
-              * 목표 줄 수에 도달하는 학생이 나오면 게임이 <strong>자동으로 일시정지</strong>되며, 선생님이 <strong>이어서 진행</strong>을 누르면 계속할 수 있습니다.
+              - 목표 줄 수 달성자가 나올 때마다 게임이 <strong>자동으로 일시정지</strong>되며, 재개 후 추가 달성자가 나와도 또 자동 일시정지됩니다.
             </p>
           </div>
         </div>
@@ -333,6 +333,18 @@
                   링크 복사
                 </button>
               </div>
+            </div>
+          </div>
+
+          <!-- 진행 중 목표 빙고 줄 수 실시간 변경 컨트롤 -->
+          <div class="flex flex-wrap items-center gap-2 bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200">
+            <span class="text-xs font-bold text-slate-600">🎯 자동 멈춤 목표 줄 수:</span>
+            <div class="flex items-center gap-1">
+              <button type="button" data-dash-lines="1" onclick="teacherChangeTargetLines(1)" class="dash-goal-btn px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-white text-slate-600">1줄</button>
+              <button type="button" data-dash-lines="2" onclick="teacherChangeTargetLines(2)" class="dash-goal-btn px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-white text-slate-600">2줄</button>
+              <button type="button" data-dash-lines="3" onclick="teacherChangeTargetLines(3)" class="dash-goal-btn px-2.5 py-1 rounded-lg text-xs font-bold border border-blue-600 bg-blue-600 text-white">3줄</button>
+              <button type="button" data-dash-lines="4" onclick="teacherChangeTargetLines(4)" class="dash-goal-btn px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-white text-slate-600">4줄</button>
+              <button type="button" data-dash-lines="5" onclick="teacherChangeTargetLines(5)" class="dash-goal-btn px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-white text-slate-600">5줄</button>
             </div>
           </div>
         </div>
@@ -473,12 +485,18 @@
               <span>🖥️</span> 전체 학생 빙고판 실시간 모니터
             </h3>
             <p class="text-xs text-slate-500 mt-0.5">
-              학생들이 작성한 빙고판 내용과 실시간 체크 현황이 모두 표시됩니다. (카드를 클릭하면 크게 확대됩니다)
+              학생들이 작성한 빙고판 내용과 실시간 체크 현황이 모두 표시됩니다. (카드를 클릭하면 크게 확대, 우측 <strong>강퇴</strong> 버튼으로 퇴장 처리)
             </p>
           </div>
-          <span id="dash-student-count" class="px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs sm:text-sm font-bold">
-            참여 학생 0명
-          </span>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button id="dash-clean-duplicates-btn" onclick="teacherCleanDuplicateStudents()"
+              class="hidden px-3.5 py-1.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+              🧹 중복 이름 정리 (0개)
+            </button>
+            <span id="dash-student-count" class="px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs sm:text-sm font-bold">
+              참여 학생 0명
+            </span>
+          </div>
         </div>
 
         <div id="dash-live-boards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -630,16 +648,22 @@
   </div>
 
   <!-- =========================================================
-       모달 1: 학생 개별 빙고판 크게 보기 (선생님용 확대 모달)
+       모달 1: 학생 개별 빙고판 크게 보기 (선생님용 확대 모달 + 강퇴)
   ========================================================== -->
   <div id="inspect-student-modal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="closeInspectModal(event)">
     <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl animate-pop-in space-y-4" onclick="event.stopPropagation()">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 gap-2">
         <div>
           <h3 id="inspect-stu-name" class="font-title text-2xl text-slate-800">학생 이름</h3>
           <div id="inspect-stu-status" class="text-xs font-bold text-blue-600 mt-0.5">0줄 빙고</div>
         </div>
-        <button onclick="closeInspectModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+        <div class="flex items-center gap-2">
+          <button id="inspect-kick-btn" type="button"
+            class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-sm transition">
+            🚫 강퇴
+          </button>
+          <button onclick="closeInspectModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+        </div>
       </div>
       <div class="w-full aspect-square bg-slate-50 p-2.5 rounded-2xl border border-slate-200">
         <div id="inspect-stu-grid" class="w-full h-full grid gap-1.5"></div>
@@ -766,7 +790,7 @@
     let db = null;
     let isFirebaseReady = false;
     let activeListeners = [];
-    let pendingClaimCandidate = null; // 다른 태블릿에서 동일 이름 재접속 시 임시 보관
+    let pendingClaimCandidate = null;
 
     /* ==========================================================================
        1. 기본 주제어 프리셋
@@ -792,7 +816,7 @@
       // 방 정보
       roomCode: '',
       roomTitle: '',
-      roomStatus: 'waiting', // 'waiting' | 'playing' | 'paused'
+      roomStatus: 'waiting',
       pauseReason: '',
       autoPausedForGoal: false,
       wordPool: [],
@@ -1074,7 +1098,7 @@
         if (!existingStu) {
           clearSavedStudentSession();
           document.getElementById('reconnect-banner').classList.add('hidden');
-          showToast('방에서 퇴장 처리된 기록입니다. 다시 입장해주세요.');
+          showToast('방에서 퇴장(강퇴) 처리된 기록입니다. 다시 입장해주세요.');
           return false;
         }
 
@@ -1302,6 +1326,7 @@
         state.roomStatus = data.status || 'waiting';
         state.pauseReason = data.pauseReason || '';
         state.autoPausedForGoal = !!data.autoPausedForGoal;
+        state.targetLines = data.targetLines || state.targetLines;
         state.calledWords = data.calledWords || [];
         state.turnOrder = data.turnOrder || [];
         state.currentTurnIndex = data.currentTurnIndex || 0;
@@ -1309,10 +1334,35 @@
 
         renderTeacherDashboardUI();
         if (state.inspectingStudentId) {
-          renderInspectStudentModal(state.inspectingStudentId);
+          if (state.studentsMap[state.inspectingStudentId]) {
+            renderInspectStudentModal(state.inspectingStudentId);
+          } else {
+            closeInspectModal();
+          }
         }
       });
       activeListeners.push({ ref: roomRef, event: 'value', fn: onRoomChange });
+    }
+
+    async function teacherChangeTargetLines(newLines) {
+      if (!state.roomCode) return;
+      playTone('click');
+
+      const updates = {
+        targetLines: newLines,
+        autoPausedForGoal: false
+      };
+
+      // 목표 줄 수를 상향 조정한 경우, 아직 새 목표 줄 수에 못 미친 학생의 기존 달성 기록을 초기화하여 새 목표 도달 시 다시 멈추도록 처리
+      Object.entries(state.studentsMap).forEach(([stuId, stu]) => {
+        if ((stu.bingoLines || 0) < newLines && stu.achievedAtTurn !== undefined && stu.achievedAtTurn !== null) {
+          updates[`students/${stuId}/achievedAtTurn`] = null;
+          updates[`students/${stuId}/achievedGoalAt`] = null;
+        }
+      });
+
+      await db.ref(`bingo_rooms/${state.roomCode}`).update(updates);
+      showToast(`🎯 목표 빙고가 [${newLines}줄]로 설정되었습니다.`);
     }
 
     async function teacherStartTurnGame() {
@@ -1360,9 +1410,10 @@
       playTone('click');
       await db.ref(`bingo_rooms/${state.roomCode}`).update({
         status: 'playing',
-        pauseReason: ''
+        pauseReason: '',
+        autoPausedForGoal: false
       });
-      showToast('▶️ 게임을 이어서 진행합니다!');
+      showToast('▶️ 게임을 이어서 진행합니다! (추가 달성자 발생 시 다시 멈춤)');
     }
 
     async function teacherSkipCurrentTurn() {
@@ -1391,6 +1442,127 @@
       });
       await db.ref(`bingo_rooms/${state.roomCode}`).update(updates);
       showToast('새 판을 위해 초기화되었습니다.');
+    }
+
+    // 턴 배열에서 강퇴된 ID 목록을 제거하고 현재 차례 인덱스를 무결하게 보정
+    function buildUpdatedTurnStateAfterRemoval(turnOrder, currentTurnIndex, removedIdsSet) {
+      if (!Array.isArray(turnOrder) || turnOrder.length === 0) {
+        return { turnOrder: [], currentTurnIndex: 0 };
+      }
+      const curIdx = currentTurnIndex % turnOrder.length;
+      let removedBeforeCur = 0;
+      const newOrder = [];
+
+      turnOrder.forEach((item, idx) => {
+        if (removedIdsSet.has(item.id)) {
+          if (idx < curIdx) removedBeforeCur++;
+        } else {
+          newOrder.push(item);
+        }
+      });
+
+      if (newOrder.length === 0) {
+        return { turnOrder: [], currentTurnIndex: 0 };
+      }
+
+      const adjustedIdx = Math.max(0, curIdx - removedBeforeCur) % newOrder.length;
+      return { turnOrder: newOrder, currentTurnIndex: adjustedIdx };
+    }
+
+    async function teacherKickStudent(stuId, stuName) {
+      if (!state.roomCode || !stuId) return;
+      if (!confirm(`[${stuName}] 학생을 방에서 강퇴할까요?`)) return;
+
+      try {
+        const roomSnap = await db.ref(`bingo_rooms/${state.roomCode}`).once('value');
+        const roomData = roomSnap.val();
+        if (!roomData) return;
+
+        const removedSet = new Set([stuId]);
+        const { turnOrder: nextOrder, currentTurnIndex: nextIdx } = buildUpdatedTurnStateAfterRemoval(
+          roomData.turnOrder || [],
+          roomData.currentTurnIndex || 0,
+          removedSet
+        );
+
+        const updates = {
+          [`students/${stuId}`]: null,
+          turnOrder: nextOrder,
+          currentTurnIndex: nextIdx
+        };
+
+        if (nextOrder.length === 0 && (roomData.status === 'playing' || roomData.status === 'paused')) {
+          updates.status = 'waiting';
+          updates.pauseReason = '';
+          updates.autoPausedForGoal = false;
+        }
+
+        await db.ref(`bingo_rooms/${state.roomCode}`).update(updates);
+        if (state.inspectingStudentId === stuId) closeInspectModal();
+        playTone('unclick');
+        showToast(`🚫 [${stuName}] 학생을 강퇴했습니다.`);
+      } catch (err) {
+        console.error(err);
+        showToast('강퇴 처리 중 오류가 발생했습니다.');
+      }
+    }
+
+    async function teacherCleanDuplicateStudents() {
+      if (!state.roomCode) return;
+
+      const roomSnap = await db.ref(`bingo_rooms/${state.roomCode}`).once('value');
+      const roomData = roomSnap.val();
+      if (!roomData || !roomData.students) return;
+
+      const N = roomData.gridSize || state.gridSize;
+      const groups = {};
+
+      Object.entries(roomData.students).forEach(([id, stu]) => {
+        if (!stu || !stu.name) return;
+        const normName = stu.name.replace(/\s+/g, '').toLowerCase();
+        if (!groups[normName]) groups[normName] = [];
+        groups[normName].push({ id, ...stu });
+      });
+
+      const toRemoveIds = [];
+      Object.values(groups).forEach(list => {
+        if (list.length <= 1) return;
+        // 작성 완료된 판 > 빙고 줄 수 > 최근 활동 순으로 1개만 남기고 나머지 제거
+        list.sort((a, b) => {
+          const aReady = (a.ready && Array.isArray(a.boardWords) && a.boardWords.length === N * N) ? 1 : 0;
+          const bReady = (b.ready && Array.isArray(b.boardWords) && b.boardWords.length === N * N) ? 1 : 0;
+          if (bReady !== aReady) return bReady - aReady;
+          if ((b.bingoLines || 0) !== (a.bingoLines || 0)) return (b.bingoLines || 0) - (a.bingoLines || 0);
+          return (b.updatedAt || 0) - (a.updatedAt || 0);
+        });
+        for (let i = 1; i < list.length; i++) {
+          toRemoveIds.push(list[i].id);
+        }
+      });
+
+      if (toRemoveIds.length === 0) {
+        showToast('정리할 중복 이름이 없습니다.');
+        return;
+      }
+
+      const removedSet = new Set(toRemoveIds);
+      const { turnOrder: nextOrder, currentTurnIndex: nextIdx } = buildUpdatedTurnStateAfterRemoval(
+        roomData.turnOrder || [],
+        roomData.currentTurnIndex || 0,
+        removedSet
+      );
+
+      const updates = {
+        turnOrder: nextOrder,
+        currentTurnIndex: nextIdx
+      };
+      toRemoveIds.forEach(id => {
+        updates[`students/${id}`] = null;
+      });
+
+      await db.ref(`bingo_rooms/${state.roomCode}`).update(updates);
+      playTone('click');
+      showToast(`🧹 중복 이름 ${toRemoveIds.length}개를 일괄 강퇴했습니다!`);
     }
 
     function computeBoardStatus(boardWords, calledSet, N) {
@@ -1433,6 +1605,15 @@
       const autoPauseAlert = document.getElementById('dash-auto-pause-alert');
       const pauseToggleBtn = document.getElementById('dash-pause-toggle-btn');
       const turnSubLabel = document.getElementById('dash-turn-sub-label');
+
+      // 상단 목표 줄 수 버튼 하이라이트 & 순위 헤더 갱신
+      document.getElementById('dash-goal-title').textContent = `${state.targetLines}줄`;
+      document.querySelectorAll('.dash-goal-btn').forEach(btn => {
+        const l = Number(btn.dataset.dashLines);
+        btn.className = l === state.targetLines
+          ? 'dash-goal-btn px-2.5 py-1 rounded-lg text-xs font-bold border border-blue-600 bg-blue-600 text-white'
+          : 'dash-goal-btn px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-100';
+      });
 
       if (state.roomStatus === 'playing' || state.roomStatus === 'paused') {
         const isPaused = state.roomStatus === 'paused';
@@ -1502,6 +1683,21 @@
 
       const students = Object.entries(state.studentsMap).map(([id, data]) => ({ id, ...data }));
       document.getElementById('dash-student-count').textContent = `참여 학생 ${students.length}명`;
+
+      // 중복 이름 카운트 계산
+      const nameCounts = {};
+      students.forEach(s => {
+        const key = (s.name || '').replace(/\s+/g, '').toLowerCase();
+        nameCounts[key] = (nameCounts[key] || 0) + 1;
+      });
+      const extraDuplicateCount = Object.values(nameCounts).reduce((acc, cnt) => acc + (cnt > 1 ? cnt - 1 : 0), 0);
+      const cleanDupBtn = document.getElementById('dash-clean-duplicates-btn');
+      if (extraDuplicateCount > 0) {
+        cleanDupBtn.textContent = `🧹 중복 이름 정리 (${extraDuplicateCount}명)`;
+        cleanDupBtn.classList.remove('hidden');
+      } else {
+        cleanDupBtn.classList.add('hidden');
+      }
 
       // 1. 목표 줄 수 달성 순위표 (동시 달성자 공동 N위 계산)
       const winners = students
@@ -1618,13 +1814,24 @@
       liveBoardsGrid.innerHTML = students.map(stu => {
         const hasBoard = Array.isArray(stu.boardWords) && stu.boardWords.length === N * N;
         const isCurrentTurn = stu.id === curTurnId;
+        const isDuplicateName = (nameCounts[(stu.name || '').replace(/\s+/g, '').toLowerCase()] || 0) > 1;
 
         if (!hasBoard) {
           return `
-            <div class="rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/70 p-4 flex flex-col justify-between min-h-[240px]">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-base text-slate-700">${escapeHtml(stu.name)}</span>
-                <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">작성 중...</span>
+            <div class="rounded-2xl border-2 border-dashed ${isDuplicateName ? 'border-rose-300 bg-rose-50/40' : 'border-slate-200 bg-slate-50/70'} p-4 flex flex-col justify-between min-h-[240px]">
+              <div class="flex items-center justify-between gap-1.5">
+                <div class="flex items-center gap-1 min-w-0">
+                  <span class="font-bold text-base text-slate-700 truncate">${escapeHtml(stu.name)}</span>
+                  ${isDuplicateName ? '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold shrink-0">중복</span>' : ''}
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">작성 중</span>
+                  <button type="button" onclick="event.stopPropagation(); teacherKickStudent('${escapeAttr(stu.id)}', '${escapeAttr(stu.name)}')"
+                    title="학생 강퇴"
+                    class="px-2 py-0.5 rounded-lg bg-rose-100 hover:bg-rose-600 text-rose-700 hover:text-white text-[11px] font-bold transition">
+                    강퇴
+                  </button>
+                </div>
               </div>
               <div class="my-auto text-center text-xs text-slate-400">
                 학생이 빙고판 칸을 채우고 있습니다.<br/>작성 완료 시 실시간 빙고판이 표시됩니다.
@@ -1651,28 +1858,38 @@
         }).join('');
 
         return `
-          <div onclick="openInspectModal('${stu.id}')"
+          <div onclick="openInspectModal('${escapeAttr(stu.id)}')"
             class="cursor-pointer rounded-2xl border-2 p-3.5 transition hover:shadow-md flex flex-col gap-2.5 ${
               isCurrentTurn
                 ? 'bg-emerald-50/60 border-emerald-400 ring-2 ring-emerald-200'
                 : isGoalMet
                   ? 'bg-amber-50/70 border-amber-400'
-                  : 'bg-slate-50 border-slate-200 hover:border-blue-300'
+                  : isDuplicateName
+                    ? 'bg-rose-50/30 border-rose-300 hover:border-rose-400'
+                    : 'bg-slate-50 border-slate-200 hover:border-blue-300'
             }">
             <div class="flex items-center justify-between gap-1">
-              <div class="flex items-center gap-1.5 min-w-0">
-                ${isCurrentTurn ? '<span class="text-xs" title="현재 차례">🎯</span>' : ''}
+              <div class="flex items-center gap-1 min-w-0">
+                ${isCurrentTurn ? '<span class="text-xs shrink-0" title="현재 차례">🎯</span>' : ''}
                 <span class="font-bold text-sm sm:text-base text-slate-800 truncate">${escapeHtml(stu.name)}</span>
+                ${isDuplicateName ? '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold shrink-0">중복</span>' : ''}
               </div>
-              <span class="px-2.5 py-0.5 rounded-lg font-title text-xs sm:text-sm shrink-0 ${
-                isGoalMet
-                  ? 'bg-amber-500 text-white'
-                  : lineCount > 0
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-white text-slate-600 border border-slate-200'
-              }">
-                ${lineCount}줄 빙고
-              </span>
+              <div class="flex items-center gap-1 shrink-0">
+                <span class="px-2 py-0.5 rounded-lg font-title text-xs sm:text-sm ${
+                  isGoalMet
+                    ? 'bg-amber-500 text-white'
+                    : lineCount > 0
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-white text-slate-600 border border-slate-200'
+                }">
+                  ${lineCount}줄
+                </span>
+                <button type="button" onclick="event.stopPropagation(); teacherKickStudent('${escapeAttr(stu.id)}', '${escapeAttr(stu.name)}')"
+                  title="학생 강퇴"
+                  class="px-2 py-0.5 rounded-lg bg-rose-100 hover:bg-rose-600 text-rose-700 hover:text-white text-[11px] font-bold transition">
+                  강퇴
+                </button>
+              </div>
             </div>
 
             <div class="w-full aspect-square grid gap-1" style="grid-template-columns: repeat(${N}, minmax(0, 1fr)); grid-template-rows: repeat(${N}, minmax(0, 1fr));">
@@ -1707,6 +1924,7 @@
 
       document.getElementById('inspect-stu-name').textContent = stu.name;
       document.getElementById('inspect-stu-status').textContent = `현재 ${lineCount}줄 빙고 달성 (목표 ${state.targetLines}줄)`;
+      document.getElementById('inspect-kick-btn').onclick = () => teacherKickStudent(stuId, stu.name);
 
       const gridEl = document.getElementById('inspect-stu-grid');
       gridEl.style.gridTemplateColumns = `repeat(${N}, minmax(0, 1fr))`;
@@ -1759,7 +1977,7 @@
       const existingStudents = roomData.students || {};
       const normalizedInputName = name.replace(/\s+/g, '').toLowerCase();
 
-      // 1) 같은 기기(localStorage)에 저장된 본인 세션이 있으면 즉시 복구
+      // 1) 같은 기기에 저장된 본인 세션이 있으면 즉시 복구
       const savedSession = loadSavedStudentSession();
       if (savedSession && savedSession.roomCode === code && existingStudents[savedSession.studentId]) {
         const prevStu = existingStudents[savedSession.studentId];
@@ -1830,6 +2048,7 @@
     }
 
     function enterStudentBoardSetup() {
+      cleanupFirebaseListeners();
       state.mode = 'student-setup';
       const needed = state.gridSize * state.gridSize;
       state.setupBoard = new Array(needed).fill('');
@@ -1843,6 +2062,17 @@
       } else {
         autoBtn.textContent = `🎲 1~${needed} 랜덤 숫자 채우기`;
       }
+
+      // 작성 중 강퇴 감시 리스너
+      const selfRef = db.ref(`bingo_rooms/${state.roomCode}/students/${state.studentId}`);
+      const onSelfChange = selfRef.on('value', snap => {
+        if (!snap.exists() && state.mode === 'student-setup') {
+          clearSavedStudentSession();
+          goHome();
+          showToast('🚫 선생님에 의해 방에서 퇴장(강퇴) 처리되었습니다.');
+        }
+      });
+      activeListeners.push({ ref: selfRef, event: 'value', fn: onSelfChange });
 
       switchView('view-student-setup');
       renderStudentSetupGrid();
@@ -2054,14 +2284,31 @@
 
       const onRoomUpdate = roomRef.on('value', async snap => {
         const data = snap.val();
-        if (!data) return;
+        if (!data) {
+          clearSavedStudentSession();
+          goHome();
+          showToast('방이 종료되었습니다.');
+          return;
+        }
+
+        // 강퇴 여부 실시간 체크
+        const studentsObj = data.students || {};
+        if (!studentsObj[state.studentId]) {
+          clearSavedStudentSession();
+          goHome();
+          showToast('🚫 선생님에 의해 방에서 퇴장(강퇴) 처리되었습니다.');
+          return;
+        }
 
         state.roomStatus = data.status || 'waiting';
         state.pauseReason = data.pauseReason || '';
+        state.targetLines = data.targetLines || state.targetLines;
         state.calledWords = data.calledWords || [];
         state.turnOrder = data.turnOrder || [];
         state.currentTurnIndex = data.currentTurnIndex || 0;
-        state.studentsMap = data.students || {};
+        state.studentsMap = studentsObj;
+
+        document.getElementById('play-target-lines').textContent = state.targetLines;
 
         if (state.roomStatus === 'waiting' && state.calledWords.length === 0 && state.marked.some(Boolean)) {
           state.marked.fill(false);
@@ -2263,7 +2510,6 @@
         const calledSet = new Set(updatedCalled);
         const N = roomData.gridSize || state.gridSize;
         const goal = roomData.targetLines || state.targetLines;
-        const alreadyAutoPaused = !!roomData.autoPausedForGoal;
 
         const updates = {
           calledWords: updatedCalled,
@@ -2288,7 +2534,8 @@
           }
         });
 
-        if (!alreadyAutoPaused && newGoalAchievers.length > 0) {
+        // 설정된 목표 빙고 줄 수에 새로 도달한 학생이 나오면 매번 자동 일시정지
+        if (newGoalAchievers.length > 0) {
           const namesStr = newGoalAchievers.join(', ');
           updates.status = 'paused';
           updates.autoPausedForGoal = true;
